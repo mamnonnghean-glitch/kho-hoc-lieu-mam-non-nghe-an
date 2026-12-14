@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kho học liệu số và tài nguyên GDMN tỉnh Nghệ An</title>
+<meta name="claude:search" content="Bản demo cổng kho học liệu số giáo dục mầm non tỉnh Nghệ An. Người dùng tìm học liệu theo phân hệ, độ tuổi, định dạng; trường gửi tài liệu, cán bộ kiểm duyệt phê duyệt, yêu cầu sửa hoặc từ chối. Giao diện xanh lá, có chế độ sáng và tối. Dữ liệu là dữ liệu mẫu, lưu trong trình duyệt.">
+<style>
+:root{--g:#145b45;--g2:#207b59;--mint:#eaf5ee;--ink:#20352d;--muted:#617369;--line:#dce8e0;--bg:#f5f8f6;--sf:#fff;--warnbg:#fff8e8;--warnln:#efdfb9;--warn:#705a2d;--bad:#b4402a;--hd1:#145b45;--hd2:#258263;--top:#0e4938;--accent:#e9b65c;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g:#5fd0a0;--g2:#4cc593;--mint:#1b3029;--ink:#e5f1ea;--muted:#9bb2a7;--line:#2a4237;--bg:#0f1b17;--sf:#162620;--warnbg:#2c2812;--warnln:#4c4420;--warn:#e8d49a;--bad:#ff9b84;--hd1:#0f3d2f;--hd2:#17604a;--top:#0a2f24;color-scheme:dark}}
+:root[data-theme="dark"]{--g:#5fd0a0;--g2:#4cc593;--mint:#1b3029;--ink:#e5f1ea;--muted:#9bb2a7;--line:#2a4237;--bg:#0f1b17;--sf:#162620;--warnbg:#2c2812;--warnln:#4c4420;--warn:#e8d49a;--bad:#ff9b84;--hd1:#0f3d2f;--hd2:#17604a;--top:#0a2f24;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{background:var(--top);color:#e1efe7;padding:9px max(18px,calc((100% - 1180px)/2));font-size:12px}
+header{background:linear-gradient(115deg,var(--hd1),var(--hd2));color:#fff;padding:26px 20px}
+.head{max-width:1180px;margin:auto;display:flex;gap:16px;align-items:center}
+.logo{width:60px;height:60px;border-radius:17px;background:#ffffff26;border:1px solid #ffffff55;display:grid;place-items:center;font-size:32px;flex:none}
+h1{font-size:clamp(20px,3vw,30px);line-height:1.22;margin:0}.sub{color:#d8eee2;font-size:13px;margin:8px 0 0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--sf);border-bottom:1px solid var(--line);z-index:5}
+.nav{max-width:1180px;margin:auto;display:flex;gap:4px;padding:0 15px;align-items:center;overflow-x:auto}
+.nav button{border:0;background:none;padding:15px 12px;white-space:nowrap;color:var(--muted);font-size:13px;font-weight:700;border-bottom:3px solid transparent;cursor:pointer}
+.nav button.on{color:var(--g);border-color:var(--accent)}
+.nav select{margin-left:auto;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--mint);font-size:12px;min-width:210px}
+main{max-width:1180px;margin:24px auto;padding:0 18px 45px}
+.card,.panel{background:var(--sf);border:1px solid var(--line);border-radius:15px}
+.hero{display:grid;grid-template-columns:1.4fr .7fr;gap:15px}
+.welcome{padding:24px}.eyebrow{color:var(--g2);font-weight:700;font-size:12px}
+h2{font-size:22px;margin:10px 0 8px}.welcome p{color:var(--muted);margin:0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:9px;background:var(--g);color:var(--sf);padding:10px 15px;font-size:13px;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--mint);color:var(--g);border:1px solid var(--line)}.btn.sm{padding:7px 11px;font-size:12px}
+.hs{display:flex;gap:8px;margin-top:16px}.hs input{flex:1;min-width:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{padding:15px}.stat b{display:block;font-size:26px;color:var(--g)}.stat span{font-size:12px;color:var(--muted)}
+.heading{margin:28px 0 12px}.heading h2{font-size:20px;margin:0}.heading p{font-size:13px;color:var(--muted);margin:4px 0 0}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cat{padding:16px;text-align:left;cursor:pointer;background:var(--sf);border:1px solid var(--line);border-radius:15px}
+.cat:hover{border-color:var(--g2)}.ico{font-size:25px;background:var(--mint);width:43px;height:43px;border-radius:12px;display:grid;place-items:center;margin-bottom:10px}
+.cat b{font-size:14px}.cat p{font-size:12.5px;color:var(--muted);margin:6px 0 0}.cat em{display:block;margin-top:8px;font-style:normal;font-size:12px;color:var(--g);font-weight:700}
+.notice{background:var(--warnbg);border:1px solid var(--warnln);border-radius:11px;padding:12px 14px;color:var(--warn);font-size:13px;margin-top:14px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.steps li{padding:14px;background:var(--sf);border:1px solid var(--line);border-top:4px solid var(--g2);border-radius:12px;font-size:13px;color:var(--muted)}.steps b{display:block;color:var(--ink);font-size:14px}
+.toolbar{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr auto;gap:9px;margin-bottom:12px}
+.field{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--sf);font-size:13px}
+.cnt{font-size:13px;color:var(--muted);margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.res{padding:15px;display:flex;flex-direction:column}.res h3{font-size:15px;line-height:1.4;margin:8px 0 6px}.res p{font-size:12.5px;color:var(--muted);margin:0 0 10px;flex:1}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}.tag{background:var(--mint);color:var(--g);padding:3px 9px;border-radius:20px;font-size:11px}
+.tag.int{background:var(--warnbg);color:var(--warn);border:1px solid var(--warnln)}
+.ft{border-top:1px solid var(--line);padding-top:9px;display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-size:11.5px}
+.panel{padding:20px}.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grp label{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;color:var(--muted)}
+.full{grid-column:1/-1}textarea.field{min-height:84px;resize:vertical}.help{font-size:12px;color:var(--muted);margin:6px 0 0}
+.li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px;margin-bottom:10px}
+.li h3{font-size:14.5px;margin:0 0 4px}.li p{font-size:12.5px;color:var(--muted);margin:0}.li .bt{display:flex;gap:6px;flex-wrap:wrap}
+.st{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11.5px;font-weight:700;background:var(--mint);color:var(--g)}
+.st.pending{background:var(--warnbg);color:var(--warn)}.st.rejected,.st.revision{background:var(--warnbg);color:var(--bad)}
+.cm{margin-top:6px;padding:8px 10px;border-left:3px solid var(--accent);background:var(--mint);font-size:12.5px;border-radius:0 8px 8px 0}
+.empty{grid-column:1/-1;padding:30px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;background:var(--sf)}
+.log{font-size:12.5px;color:var(--muted);padding-left:18px;margin:8px 0 0}
+.hidden{display:none!important}
+footer{background:var(--top);color:#d8e9df;text-align:center;padding:24px 15px;font-size:12px}
+dialog{border:0;border-radius:15px;padding:22px;max-width:540px;width:calc(100% - 28px);background:var(--sf);color:var(--ink)}
+dialog::backdrop{background:#10251dcc}dialog h2{margin:0 0 8px;font-size:19px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#173f31;color:#fff;padding:11px 16px;border-radius:9px;font-size:13px;z-index:30;max-width:92%}
+@media(max-width:850px){.hero{grid-template-columns:1fr}.cats,.steps{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}.toolbar .q{grid-column:1/-1}}
+@media(max-width:560px){.cards,.cats,.steps,.fg{grid-template-columns:1fr}.li{flex-direction:column}.nav select{min-width:170px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="top">HỆ THỐNG TÀI NGUYÊN SỐ DÙNG CHUNG NGÀNH GIÁO DỤC MẦM NON · TỈNH NGHỆ AN</div>
+<header><div class="head"><div class="logo" aria-hidden="true">🌱</div><div><div class="eyebrow" style="color:#d5eadf">KẾT NỐI · CHIA SẺ · LAN TỎA GIÁ TRỊ</div><h1>KHO HỌC LIỆU SỐ VÀ TÀI NGUYÊN GIÁO DỤC MẦM NON TỈNH NGHỆ AN</h1><p class="sub">Không gian chia sẻ và khai thác tài nguyên số dành cho cộng đồng giáo dục mầm non.</p></div></div></header>
+<nav aria-label="Điều hướng chính"><div class="nav">
+<button data-v="home">Trang chủ</button><button data-v="library">Kho tài nguyên</button>
+<button data-v="contribute" data-r="user">Đóng góp học liệu</button><button data-v="mine" data-r="user">Tài liệu đã gửi</button><button data-v="review" data-r="rev">Kiểm duyệt</button>
+<select id="role" aria-label="Chế độ trình diễn"><option value="guest">Chế độ khách (chưa đăng nhập)</option><option value="school" selected>Chế độ nhà trường (demo)</option><option value="rev">Chế độ cán bộ kiểm duyệt (demo)</option></select>
+</div></nav>
+<main>
+<section id="v-home">
+<div class="hero"><div class="card welcome"><div class="eyebrow">✦ KHO TÀI NGUYÊN DÙNG CHUNG</div><h2>Chung nguồn lực – Mở rộng tri thức – Nâng tầm giáo dục mầm non</h2><p>Nơi các cơ sở giáo dục mầm non trong tỉnh cùng chia sẻ cách làm hay, học liệu có giá trị và tài nguyên thiết thực.</p>
+<form class="hs" id="hsForm"><input class="field" id="hq" placeholder="Tìm học liệu, ví dụ: góc thiên nhiên" aria-label="Tìm học liệu"><button class="btn">Tìm kiếm</button></form>
+<div class="actions"><button class="btn alt" data-go="library">Khám phá kho học liệu</button><button class="btn alt" data-go="contribute" data-r="user">＋ Đóng góp tài nguyên</button></div></div>
+<div class="stats"><div class="card stat"><b id="sA">0</b><span>Học liệu đã phát hành</span></div><div class="card stat"><b id="sP">0</b><span>Học liệu chờ kiểm duyệt</span></div><div class="card stat"><b>4</b><span>Phân hệ tài nguyên</span></div><div class="card stat"><b id="sS">0</b><span>Trường có học liệu</span></div></div></div>
+<div class="heading"><h2>Khám phá 4 phân hệ</h2><p>Chọn một phân hệ để xem học liệu.</p></div>
+<div class="cats" id="cats"></div>
+<div class="heading"><h2>Tài liệu được duyệt như thế nào</h2></div>
+<ol class="steps"><li><b>Trường gửi</b>Điền thông tin, ghi rõ bản quyền, tải tệp.</li><li><b>Cốt cán thẩm định</b>Ghi nhận xét và đề xuất xử lý.</li><li><b>Quản trị quyết định</b>Duyệt, yêu cầu sửa hoặc từ chối, luôn có lý do.</li><li><b>Phát hành</b>Công khai hoặc chỉ dùng nội bộ.</li></ol>
+<div class="notice"><b>Nguyên tắc:</b> Tài nguyên do các đơn vị đóng góp được thẩm định trước khi phát hành. Khi sử dụng, vui lòng tôn trọng nguồn, quyền tác giả và quy định bảo vệ thông tin cá nhân, hình ảnh của trẻ.</div>
+</section>
+
+<section id="v-library" class="hidden"><div class="heading" style="margin-top:0"><h2>Kho học liệu và tài nguyên</h2><p>Tài liệu nội bộ chỉ hiện khi đã đăng nhập. Đổi chế độ ở góc phải thanh menu để thử.</p></div>
+<div class="toolbar"><input class="field q" id="q" placeholder="Tìm tên, nội dung, từ khóa..." aria-label="Từ khóa"><select class="field" id="fc" aria-label="Phân hệ"></select><select class="field" id="ft" aria-label="Định dạng"></select><select class="field" id="fa" aria-label="Độ tuổi"></select><button class="btn alt" id="clr">Xóa lọc</button></div>
+<p class="cnt" id="cnt" aria-live="polite"></p><div class="cards" id="cards"></div></section>
+
+<section id="v-contribute" class="hidden"><div class="heading" style="margin-top:0"><h2>Đóng góp học liệu</h2><p>Tài liệu gửi lên ở trạng thái chờ kiểm duyệt, chưa xuất hiện trong kho.</p></div>
+<div class="panel"><form id="form"><div class="fg">
+<div class="grp"><label for="t">Tên học liệu *</label><input class="field" id="t" required maxlength="160"></div>
+<div class="grp"><label for="c">Phân hệ *</label><select class="field" id="c" required></select></div>
+<div class="grp"><label for="y">Loại tài nguyên *</label><select class="field" id="y" required></select></div>
+<div class="grp"><label for="a">Độ tuổi / đối tượng</label><select class="field" id="a"></select></div>
+<div class="grp"><label for="s">Tên trường / đơn vị *</label><input class="field" id="s" required></div>
+<div class="grp"><label for="u">Người đóng góp *</label><input class="field" id="u" required></div>
+<div class="grp"><label for="k">Từ khóa</label><input class="field" id="k" placeholder="cách nhau bằng dấu phẩy"></div>
+<div class="grp"><label for="yr">Năm học</label><select class="field" id="yr"><option>2026-2027</option><option>2025-2026</option></select></div>
+<div class="grp"><label for="ac">Mức truy cập đề xuất</label><select class="field" id="ac"><option value="PUBLIC">Công khai</option><option value="INTERNAL">Nội bộ</option></select></div>
+<div class="grp"><label for="cp">Bản quyền *</label><select class="field" id="cp" required><option value="">Chọn tình trạng</option><option>Đơn vị tự biên soạn</option><option>Có nguồn, được phép chia sẻ</option><option>Có trích dẫn nguồn</option></select></div>
+<div class="grp full"><label for="d">Mô tả, mục đích sử dụng *</label><textarea class="field" id="d" required maxlength="1000"></textarea></div>
+<div class="grp full"><label for="f">Tệp đính kèm</label><input class="field" id="f" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.mp4,.mp3,.zip"><p class="help">Bản demo chỉ ghi nhận tên tệp, chưa tải lên máy chủ. Khi vận hành thật sẽ kiểm tra định dạng, mã độc và lưu ở kho riêng.</p></div>
+<div class="grp full"><label style="display:flex;gap:8px;font-weight:400"><input id="rt" type="checkbox" required style="width:auto"> Tôi xác nhận có quyền chia sẻ tài nguyên, không vi phạm bản quyền và không chứa dữ liệu cá nhân hoặc hình ảnh trẻ em chưa được phép công khai.</label></div>
+<div class="grp full"><button class="btn">Gửi để thẩm định</button></div></div></form></div></section>
+
+<section id="v-mine" class="hidden"><div class="heading" style="margin-top:0"><h2>Tài liệu đã gửi</h2><p>Theo dõi tình trạng kiểm duyệt. Tài liệu bị yêu cầu sửa có thể gửi lại.</p></div><div id="mine"></div></section>
+
+<section id="v-review" class="hidden"><div class="heading" style="margin-top:0"><h2>Trung tâm kiểm duyệt</h2><p>Khu vực trình diễn cho cán bộ cốt cán và quản trị viên.</p></div>
+<div class="notice" style="margin:0 0 14px">Đây là chế độ trình diễn. Khi triển khai thật, quyền duyệt phải xác thực bằng tài khoản và kiểm tra ở máy chủ; không dùng công tắc giao diện để bảo vệ dữ liệu.</div>
+<div id="revs"></div><div class="heading"><h2 style="font-size:17px">Nhật ký thao tác</h2></div><ul class="log" id="log"></ul></section>
+</main>
+<footer><b>KHO HỌC LIỆU SỐ VÀ TÀI NGUYÊN GIÁO DỤC MẦM NON TỈNH NGHỆ AN</b><br>Bản demo giao diện và luồng nghiệp vụ theo SRS 1.0. Dữ liệu chỉ lưu trong trình duyệt này, cần kết nối máy chủ, cơ sở dữ liệu và kho lưu trữ trước khi vận hành chính thức.</footer>
+<dialog id="dlg"><h2 id="dt"></h2><div id="db"></div><div style="margin-top:16px"><button class="btn alt" id="dx">Đóng</button></div></dialog>
+<div class="toast hidden" id="toast" role="status"></div>
+<script>
+const CATS=[["Môi trường","🏡","Môi trường trong và ngoài lớp, góc hoạt động, đồ dùng, đồ chơi, hình ảnh thực tiễn."],["Kế hoạch giáo dục","📚","Kế hoạch năm, chủ đề, tuần, ngày; giáo án, trò chơi, bài giảng điện tử."],["Quản lý bán trú","🥗","Thực đơn, khẩu phần, quy trình ăn ngủ, an toàn thực phẩm, biểu mẫu."],["Quản trị","🗂️","Văn bản, biểu mẫu, quy trình và hồ sơ dành cho cán bộ quản lý nhà trường."]];
+const TYPES=["Văn bản","Hình ảnh","Video","Bài trình chiếu","Bảng tính","Biểu mẫu","Liên kết"];
+const AGES=["Nhà trẻ","3–4 tuổi","4–5 tuổi","5–6 tuổi","Cán bộ quản lý","Nhân viên nuôi dưỡng"];
+const ST={pending:"Chờ kiểm duyệt",revision:"Cần chỉnh sửa",rejected:"Bị từ chối",approved:"Đã phát hành"};
+const S=(id,title,cat,type,age,school,desc,access)=>({id,title,cat,type,age,school,author:"Ban biên tập",desc,file:"Tài nguyên minh họa",access:access||"PUBLIC",status:"approved",year:"2026-2027",cp:"Đơn vị tự biên soạn",kw:""});
+const SAMPLES=[
+S("a1","Gợi ý xây dựng môi trường giáo dục lấy trẻ làm trung tâm","Môi trường","Văn bản","Tất cả","Ban biên tập","Tham khảo bố trí không gian, góc hoạt động và cơ hội để trẻ trải nghiệm, khám phá."),
+S("a2","Một số mẫu bố trí góc hoạt động trong lớp","Môi trường","Hình ảnh","3–4 tuổi","MN Hoa Sen, Vinh","Bộ hình ảnh tham khảo cách tổ chức góc chơi, góc xây dựng và góc nghệ thuật."),
+S("a3","Đồ chơi tự tạo từ nguyên liệu tái chế","Môi trường","Video","Tất cả","MN Sao Mai, Cửa Lò","Video hướng dẫn làm đồ chơi từ vật liệu sẵn có, phù hợp nhiều lứa tuổi."),
+S("a4","Kế hoạch giáo dục chủ đề Gia đình","Kế hoạch giáo dục","Văn bản","4–5 tuổi","MN Hoa Mai, Diễn Châu","Mẫu tham khảo kế hoạch chủ đề Gia đình, có thể điều chỉnh theo điều kiện thực tế."),
+S("a5","Trò chơi tương tác Rung chuông vàng","Kế hoạch giáo dục","Liên kết","4–5 tuổi","MN Tuổi Thơ, Hưng Nguyên","Gợi ý trò chơi củng cố kiến thức cho trẻ mẫu giáo."),
+S("a6","Gợi ý xây dựng thực đơn theo mùa","Quản lý bán trú","Bảng tính","Nhân viên nuôi dưỡng","MN Măng Non, Vinh","Tham khảo xây dựng thực đơn đa dạng theo mùa; cần điều chỉnh theo hướng dẫn chuyên môn."),
+S("a7","Bảng tính tổng hợp khẩu phần","Quản lý bán trú","Bảng tính","Nhân viên nuôi dưỡng","MN Hướng Dương, Đô Lương","Biểu mẫu theo dõi, tổng hợp khẩu phần ăn bán trú, chỉ dùng trong ngành.","INTERNAL"),
+S("a8","Danh mục hồ sơ quản lý trường mầm non","Quản trị","Biểu mẫu","Cán bộ quản lý","Ban biên tập","Danh mục các nhóm hồ sơ, biểu mẫu phục vụ công tác quản lý nhà trường."),
+S("a9","Biểu mẫu theo dõi tự kiểm tra nội bộ","Quản trị","Biểu mẫu","Cán bộ quản lý","MN Thủy Tiên, Vinh","Quy trình và biểu mẫu tự kiểm tra nội bộ, hạn chế phạm vi sử dụng.","INTERNAL")];
+const KEY="khl-nghean-demo-v2";
+let user=[],log=[];
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){user=s.items||[];log=s.log||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({items:user,log}))}catch(e){}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const all=()=>[...SAMPLES,...user];
+let role="school";
+const isUser=()=>role!=="guest",isRev=()=>role==="rev";
+const vis=x=>x.status==="approved"&&(x.access==="PUBLIC"||isUser());
+const opts=(a,first)=>(first?`<option value="">${first}</option>`:"")+a.map(x=>`<option>${esc(x)}</option>`).join("");
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add("hidden"),3200)}
+function addLog(m){log.unshift(new Date().toLocaleString("vi-VN")+" · "+m);log=log.slice(0,15)}
+$("#fc").innerHTML=opts(CATS.map(c=>c[0]),"Tất cả phân hệ");$("#ft").innerHTML=opts(TYPES,"Tất cả định dạng");$("#fa").innerHTML=opts(AGES,"Mọi độ tuổi");
+$("#c").innerHTML=opts(CATS.map(c=>c[0]),"Chọn phân hệ");$("#y").innerHTML=opts(TYPES,"Chọn loại");$("#a").innerHTML=opts(AGES,"Tất cả / không áp dụng");
+
+function view(v){
+  if((v==="contribute"||v==="mine")&&!isUser())v="home";if(v==="review"&&!isRev())v="home";
+  if(!$("#v-"+v))v="home";
+  $$("main>section").forEach(s=>s.classList.toggle("hidden",s.id!=="v-"+v));
+  $$(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);
+  render(v);window.scrollTo(0,0)
+}
+function applyRole(){
+  $$("[data-r]").forEach(e=>e.classList.toggle("hidden",e.dataset.r==="rev"?!isRev():!isUser()));
+}
+function stats(){const a=all();$("#sA").textContent=a.filter(vis).length;$("#sP").textContent=a.filter(x=>x.status==="pending").length;$("#sS").textContent=new Set(a.filter(vis).map(x=>x.school)).size}
+function render(v){stats();
+  if(v==="home")$("#cats").innerHTML=CATS.map(c=>`<button class="cat" data-cat="${esc(c[0])}"><div class="ico" aria-hidden="true">${c[1]}</div><b>${esc(c[0])}</b><p>${esc(c[2])}</p><em>${all().filter(x=>vis(x)&&x.cat===c[0]).length} học liệu</em></button>`).join("");
+  if(v==="library")lib();if(v==="mine")mine();if(v==="review")rev();
+}
+function lib(){
+  const q=$("#q").value.trim().toLocaleLowerCase("vi"),c=$("#fc").value,t=$("#ft").value,a=$("#fa").value;
+  const l=all().filter(x=>vis(x)&&(!c||x.cat===c)&&(!t||x.type===t)&&(!a||x.age===a||x.age==="Tất cả")&&(!q||(x.title+" "+x.desc+" "+x.school+" "+(x.kw||"")).toLocaleLowerCase("vi").includes(q)));
+  $("#cnt").textContent=l.length+" kết quả";
+  $("#cards").innerHTML=l.length?l.map(x=>`<article class="card res"><div class="tags"><span class="tag">${esc(x.cat)}</span><span class="tag">${esc(x.type)}</span>${x.access==="INTERNAL"?'<span class="tag int">Nội bộ</span>':""}</div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p><div class="ft"><span>${esc(x.school)} · ${esc(x.age)}</span><button class="btn sm alt" data-d="${esc(x.id)}">Chi tiết</button></div></article>`).join(""):'<div class="empty">Chưa có học liệu phù hợp. Thử bỏ bớt bộ lọc hoặc đổi từ khóa.</div>';
+}
+function mine(){
+  $("#mine").innerHTML=user.length?user.map(x=>`<div class="card li"><div><h3>${esc(x.title)}</h3><p>${esc(x.cat)} · ${esc(x.type)} · ${x.access==="INTERNAL"?"Nội bộ":"Công khai"} · ${esc(x.school)}</p><p style="margin-top:6px"><span class="st ${x.status}">${ST[x.status]}</span></p>${x.comment?`<div class="cm"><b>Nhận xét:</b> ${esc(x.comment)}</div>`:""}</div><div class="bt">${x.status==="revision"?`<button class="btn sm" data-re="${esc(x.id)}">Gửi lại sau khi sửa</button>`:""}${x.status==="pending"?`<button class="btn sm alt" data-wd="${esc(x.id)}">Thu hồi</button>`:""}</div></div>`).join(""):'<div class="empty">Bạn chưa gửi tài liệu nào. Vào mục Đóng góp học liệu để bắt đầu.</div>';
+}
+function rev(){
+  const l=user.filter(x=>x.status==="pending");
+  $("#revs").innerHTML=l.length?l.map(x=>`<div class="card li" style="display:block"><h3>${esc(x.title)}</h3><p>${esc(x.cat)} · ${esc(x.type)} · ${esc(x.school)} · Người gửi: ${esc(x.author)}<br>Bản quyền: ${esc(x.cp)} · Đề xuất: ${x.access==="INTERNAL"?"Nội bộ":"Công khai"} · Tệp: ${esc(x.file)}<br>${esc(x.desc)}</p><textarea class="field" id="cm-${esc(x.id)}" placeholder="Nhận xét thẩm định (bắt buộc khi yêu cầu sửa hoặc từ chối)" aria-label="Nhận xét" style="margin:10px 0"></textarea><div class="bt"><button class="btn sm" data-dc="approved" data-id="${esc(x.id)}">Phê duyệt</button><button class="btn sm alt" data-dc="revision" data-id="${esc(x.id)}">Yêu cầu sửa</button><button class="btn sm alt" data-dc="rejected" data-id="${esc(x.id)}">Từ chối</button></div></div>`).join(""):'<div class="empty">Không có học liệu chờ kiểm duyệt.</div>';
+  $("#log").innerHTML=log.length?log.map(l=>`<li>${esc(l)}</li>`).join(""):"<li>Chưa có thao tác nào.</li>";
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-v],[data-go],[data-cat],[data-d],[data-dc],[data-re],[data-wd]");if(!g)return;
+  const D=g.dataset;
+  if(D.v||D.go)return view(D.v||D.go);
+  if(D.cat){$("#fc").value=D.cat;return view("library")}
+  if(D.d){const x=all().find(y=>y.id===D.d);if(!x)return;$("#dt").textContent=x.title;
+    $("#db").innerHTML=`<p>${esc(x.desc)}</p><p><b>Phân hệ:</b> ${esc(x.cat)}<br><b>Loại:</b> ${esc(x.type)}<br><b>Đối tượng:</b> ${esc(x.age)}<br><b>Đơn vị:</b> ${esc(x.school)}<br><b>Người đóng góp:</b> ${esc(x.author)}<br><b>Năm học:</b> ${esc(x.year)}<br><b>Bản quyền:</b> ${esc(x.cp)}<br><b>Tệp:</b> ${esc(x.file)}</p><p class="help">Thông tin minh họa. Khi vận hành thật, tại đây có nút xem trực tuyến hoặc tải tệp đã duyệt.</p>`;$("#dlg").showModal();return}
+  const x=user.find(y=>y.id===(D.id||D.re||D.wd));if(!x)return;
+  if(D.dc){const c=$("#cm-"+x.id).value.trim();if(D.dc!=="approved"&&!c)return toast("Cần ghi lý do khi yêu cầu sửa hoặc từ chối.");
+    x.status=D.dc;x.comment=c;addLog(ST[D.dc]+": "+x.title);save();rev();stats();toast("Đã cập nhật: "+ST[D.dc]);return}
+  if(D.re){x.status="pending";addLog("Gửi lại: "+x.title);save();mine();stats();toast("Đã gửi lại để thẩm định.")}
+  if(D.wd){x.status="rejected";x.comment="Nhà trường tự thu hồi.";addLog("Thu hồi: "+x.title);save();mine();stats();toast("Đã thu hồi tài liệu.")}
+});
+$("#dx").onclick=()=>$("#dlg").close();
+$("#role").onchange=e=>{role=e.target.value;applyRole();view(location.hash.slice(1)||"home");toast("Đã chuyển chế độ trình diễn.")};
+["q","fc","ft","fa"].forEach(i=>$("#"+i).addEventListener(i==="q"?"input":"change",lib));
+$("#clr").onclick=()=>{["q","fc","ft","fa"].forEach(i=>$("#"+i).value="");lib()};
+$("#hsForm").onsubmit=e=>{e.preventDefault();$("#q").value=$("#hq").value;view("library")};
+$("#form").onsubmit=e=>{e.preventDefault();const f=$("#f").files[0],v=i=>$("#"+i).value.trim();
+  user.unshift({id:"u"+Date.now(),title:v("t"),cat:v("c"),type:v("y"),age:v("a")||"Tất cả",school:v("s"),author:v("u"),kw:v("k"),year:v("yr"),access:v("ac"),cp:v("cp"),desc:v("d"),file:f?f.name:"Chưa đính kèm",status:"pending",comment:""});
+  addLog("Nhận hồ sơ mới: "+v("t"));save();e.target.reset();toast("Đã gửi. Tài liệu đang chờ kiểm duyệt.");view("mine")};
+window.addEventListener("hashchange",()=>view(location.hash.slice(1)||"home"));
+applyRole();view(location.hash.slice(1)||"home");
+</script></body></html>
