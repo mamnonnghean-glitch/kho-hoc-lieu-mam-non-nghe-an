@@ -65,13 +65,20 @@ dialog::backdrop{background:#10251dcc}dialog h2{margin:0 0 8px;font-size:19px}
 @media(max-width:850px){.hero{grid-template-columns:1fr}.cats,.steps{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr 1fr}.toolbar .q{grid-column:1/-1}}
 @media(max-width:560px){.cards,.cats,.steps,.fg{grid-template-columns:1fr}.li{flex-direction:column}.nav select{min-width:170px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
 <div class="top">HỆ THỐNG TÀI NGUYÊN SỐ DÙNG CHUNG NGÀNH GIÁO DỤC MẦM NON · TỈNH NGHỆ AN</div>
 <header><div class="head"><div class="logo" aria-hidden="true">🌱</div><div><div class="eyebrow" style="color:#d5eadf">KẾT NỐI · CHIA SẺ · LAN TỎA GIÁ TRỊ</div><h1>KHO HỌC LIỆU SỐ VÀ TÀI NGUYÊN GIÁO DỤC MẦM NON TỈNH NGHỆ AN</h1><p class="sub">Không gian chia sẻ và khai thác tài nguyên số dành cho cộng đồng giáo dục mầm non.</p></div></div></header>
 <nav aria-label="Điều hướng chính"><div class="nav">
 <button data-v="home">Trang chủ</button><button data-v="library">Kho tài nguyên</button>
 <button data-v="contribute" data-r="user">Đóng góp học liệu</button><button data-v="mine" data-r="user">Tài liệu đã gửi</button><button data-v="review" data-r="rev">Kiểm duyệt</button>
-<select id="role" aria-label="Chế độ trình diễn"><option value="guest">Chế độ khách (chưa đăng nhập)</option><option value="school" selected>Chế độ nhà trường (demo)</option><option value="rev">Chế độ cán bộ kiểm duyệt (demo)</option></select>
+
+<div id="auth-area" class="auth-area">
+  <input id="login-email" type="email" placeholder="Email tài khoản trường">
+  <input id="login-password" type="password" placeholder="Mật khẩu">
+  <button id="login-btn" type="button">Đăng nhập</button>
+  <button id="logout-btn" type="button" class="hidden">Đăng xuất</button>
+  <span id="auth-status">Chưa đăng nhập</span>
+</div>
 </div></nav>
 <main>
 <section id="v-home">
@@ -117,6 +124,15 @@ dialog::backdrop{background:#10251dcc}dialog h2{margin:0 0 8px;font-size:19px}
 <dialog id="dlg"><h2 id="dt"></h2><div id="db"></div><div style="margin-top:16px"><button class="btn alt" id="dx">Đóng</button></div></dialog>
 <div class="toast hidden" id="toast" role="status"></div>
 <script>
+
+// KẾT NỐI SUPABASE
+const SUPABASE_URL = "https://wxderkjjdvyambfaaogn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_-2OdvSx63S6-RW0r6jgO6w_Gh-yF9bI";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 const CATS=[["Môi trường","🏡","Môi trường trong và ngoài lớp, góc hoạt động, đồ dùng, đồ chơi, hình ảnh thực tiễn."],["Kế hoạch giáo dục","📚","Kế hoạch năm, chủ đề, tuần, ngày; giáo án, trò chơi, bài giảng điện tử."],["Quản lý bán trú","🥗","Thực đơn, khẩu phần, quy trình ăn ngủ, an toàn thực phẩm, biểu mẫu."],["Quản trị","🗂️","Văn bản, biểu mẫu, quy trình và hồ sơ dành cho cán bộ quản lý nhà trường."]];
 const TYPES=["Văn bản","Hình ảnh","Video","Bài trình chiếu","Bảng tính","Biểu mẫu","Liên kết"];
 const AGES=["Nhà trẻ","3–4 tuổi","4–5 tuổi","5–6 tuổi","Cán bộ quản lý","Nhân viên nuôi dưỡng"];
@@ -139,11 +155,103 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({items:user,log}))}c
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const all=()=>[...SAMPLES,...user];
-let role="school";
-const isUser=()=>role!=="guest",isRev=()=>role==="rev";
+let role="guest";
+let currentUser=null;
+const isUser=()=>role==="school";
+const isRev=()=>role==="rev";
 const vis=x=>x.status==="approved"&&(x.access==="PUBLIC"||isUser());
 const opts=(a,first)=>(first?`<option value="">${first}</option>`:"")+a.map(x=>`<option>${esc(x)}</option>`).join("");
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add("hidden"),3200)}
+async function syncLogin(session) {
+  const emailInput = $("#login-email");
+  const passwordInput = $("#login-password");
+  const loginButton = $("#login-btn");
+  const logoutButton = $("#logout-btn");
+  const status = $("#auth-status");
+
+  if (!session) {
+    currentUser = null;
+    role = "guest";
+    emailInput.classList.remove("hidden");
+    passwordInput.classList.remove("hidden");
+    loginButton.classList.remove("hidden");
+    logoutButton.classList.add("hidden");
+    status.textContent = "Chưa đăng nhập";
+    applyRole();
+    view("home");
+    return;
+  }
+
+  const { data: profile, error } = await supabaseClient
+    .from("user_profiles")
+    .select("role, is_active, display_name, school_id")
+    .eq("user_id", session.user.id)
+    .maybeSingle();
+
+  if (error || !profile || !profile.is_active) {
+    await supabaseClient.auth.signOut();
+    toast("Tài khoản chưa được cấp quyền hoặc đã bị khóa.");
+    return;
+  }
+
+  currentUser = {
+    id: session.user.id,
+    email: session.user.email,
+    school_id: profile.school_id,
+    display_name: profile.display_name
+  };
+
+  role = profile.role === "province_admin" ? "rev" : "school";
+
+  emailInput.classList.add("hidden");
+  passwordInput.classList.add("hidden");
+  loginButton.classList.add("hidden");
+  logoutButton.classList.remove("hidden");
+  status.textContent = profile.display_name || session.user.email;
+
+  applyRole();
+  view("home");
+}
+
+$("#login-btn").onclick = async () => {
+  const email = $("#login-email").value.trim();
+  const password = $("#login-password").value;
+
+  if (!email || !password) {
+    toast("Vui lòng nhập email và mật khẩu.");
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    toast("Đăng nhập thất bại. Vui lòng kiểm tra tài khoản.");
+    return;
+  }
+
+  await syncLogin(data.session);
+  $("#login-password").value = "";
+};
+
+$("#logout-btn").onclick = async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    toast("Không đăng xuất được. Vui lòng thử lại.");
+    return;
+  }
+
+  await syncLogin(null);
+  toast("Đã đăng xuất.");
+};
+
+supabaseClient.auth.getSession().then(({ data }) => {
+  syncLogin(data.session);
+});
+
 function addLog(m){log.unshift(new Date().toLocaleString("vi-VN")+" · "+m);log=log.slice(0,15)}
 $("#fc").innerHTML=opts(CATS.map(c=>c[0]),"Tất cả phân hệ");$("#ft").innerHTML=opts(TYPES,"Tất cả định dạng");$("#fa").innerHTML=opts(AGES,"Mọi độ tuổi");
 $("#c").innerHTML=opts(CATS.map(c=>c[0]),"Chọn phân hệ");$("#y").innerHTML=opts(TYPES,"Chọn loại");$("#a").innerHTML=opts(AGES,"Tất cả / không áp dụng");
@@ -192,7 +300,6 @@ document.addEventListener("click",e=>{
   if(D.wd){x.status="rejected";x.comment="Nhà trường tự thu hồi.";addLog("Thu hồi: "+x.title);save();mine();stats();toast("Đã thu hồi tài liệu.")}
 });
 $("#dx").onclick=()=>$("#dlg").close();
-$("#role").onchange=e=>{role=e.target.value;applyRole();view(location.hash.slice(1)||"home");toast("Đã chuyển chế độ trình diễn.")};
 ["q","fc","ft","fa"].forEach(i=>$("#"+i).addEventListener(i==="q"?"input":"change",lib));
 $("#clr").onclick=()=>{["q","fc","ft","fa"].forEach(i=>$("#"+i).value="");lib()};
 $("#hsForm").onsubmit=e=>{e.preventDefault();$("#q").value=$("#hq").value;view("library")};
