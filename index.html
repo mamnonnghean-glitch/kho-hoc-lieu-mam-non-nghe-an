@@ -70,7 +70,7 @@ dialog::backdrop{background:#10251dcc}dialog h2{margin:0 0 8px;font-size:19px}
 <header><div class="head"><div class="logo" aria-hidden="true">🌱</div><div><div class="eyebrow" style="color:#d5eadf">KẾT NỐI · CHIA SẺ · LAN TỎA GIÁ TRỊ</div><h1>KHO HỌC LIỆU SỐ VÀ TÀI NGUYÊN GIÁO DỤC MẦM NON TỈNH NGHỆ AN</h1><p class="sub">Không gian chia sẻ và khai thác tài nguyên số dành cho cộng đồng giáo dục mầm non.</p></div></div></header>
 <nav aria-label="Điều hướng chính"><div class="nav">
 <button data-v="home">Trang chủ</button><button data-v="library">Kho tài nguyên</button>
-<button data-v="contribute" data-r="user">Đóng góp học liệu</button><button data-v="mine" data-r="user">Tài liệu đã gửi</button><button data-v="review" data-r="rev">Kiểm duyệt</button>
+<button data-v="contribute" data-r="user">Đóng góp học liệu</button><button data-v="mine" data-r="user">Tài liệu đã gửi</button><button data-v="review" data-r="rev">Kiểm duyệt</button><button data-v="accounts" data-r="rev">Quản lý tài khoản trường</button>
 
 <div id="auth-area" class="auth-area">
   <input id="login-email" type="email" placeholder="Email tài khoản trường">
@@ -118,7 +118,41 @@ dialog::backdrop{background:#10251dcc}dialog h2{margin:0 0 8px;font-size:19px}
 
 <section id="v-review" class="hidden"><div class="heading" style="margin-top:0"><h2>Trung tâm kiểm duyệt</h2><p>Khu vực trình diễn cho cán bộ cốt cán và quản trị viên.</p></div>
 <div class="notice" style="margin:0 0 14px">Đây là chế độ trình diễn. Khi triển khai thật, quyền duyệt phải xác thực bằng tài khoản và kiểm tra ở máy chủ; không dùng công tắc giao diện để bảo vệ dữ liệu.</div>
-<div id="revs"></div><div class="heading"><h2 style="font-size:17px">Nhật ký thao tác</h2></div><ul class="log" id="log"></ul></section>
+<div id="revs"></div><div class="heading"><h2 style="font-size:17px">Nhật ký thao tác</h2></div><ul class="log" id="log"></ul></section><section id="v-accounts" class="hidden">
+  <div class="heading" style="margin-top:0">
+    <h2>Quản lý tài khoản trường</h2>
+    <p>Chỉ quản trị viên cấp tỉnh được tạo tài khoản cho các trường.</p>
+  </div>
+  <div class="panel">
+    <form id="school-account-form">
+      <div class="fg">
+        <div class="grp full">
+          <label for="account-school">Chọn trường *</label>
+          <select class="field" id="account-school" required>
+            <option value="">Đang tải danh sách trường...</option>
+          </select>
+        </div>
+        <div class="grp">
+          <label for="account-email">Email đăng nhập *</label>
+          <input class="field" id="account-email" type="email" required>
+        </div>
+        <div class="grp">
+          <label for="account-name">Tên người quản trị trường *</label>
+          <input class="field" id="account-name" required maxlength="120">
+        </div>
+        <div class="grp full">
+          <label for="account-password">Mật khẩu ban đầu *</label>
+          <input class="field" id="account-password" type="password" required minlength="12">
+          <p class="help">Mật khẩu tối thiểu 12 ký tự. Hãy cấp cho trường qua kênh riêng.</p>
+        </div>
+        <div class="grp full">
+          <button class="btn" type="submit">Tạo tài khoản trường</button>
+        </div>
+      </div>
+    </form>
+    <div id="account-result" aria-live="polite"></div>
+  </div>
+</section>
 </main>
 <footer><b>KHO HỌC LIỆU SỐ VÀ TÀI NGUYÊN GIÁO DỤC MẦM NON TỈNH NGHỆ AN</b><br>Bản demo giao diện và luồng nghiệp vụ theo SRS 1.0. Dữ liệu chỉ lưu trong trình duyệt này, cần kết nối máy chủ, cơ sở dữ liệu và kho lưu trữ trước khi vận hành chính thức.</footer>
 <dialog id="dlg"><h2 id="dt"></h2><div id="db"></div><div style="margin-top:16px"><button class="btn alt" id="dx">Đóng</button></div></dialog>
@@ -257,8 +291,7 @@ $("#fc").innerHTML=opts(CATS.map(c=>c[0]),"Tất cả phân hệ");$("#ft").inne
 $("#c").innerHTML=opts(CATS.map(c=>c[0]),"Chọn phân hệ");$("#y").innerHTML=opts(TYPES,"Chọn loại");$("#a").innerHTML=opts(AGES,"Tất cả / không áp dụng");
 
 function view(v){
-  if((v==="contribute"||v==="mine")&&!isUser())v="home";if(v==="review"&&!isRev())v="home";
-  if(!$("#v-"+v))v="home";
+ if((v==="contribute"||v==="mine")&&!isUser())v="home";if((v==="review"||v==="accounts")&&!isRev())v="home";
   $$("main>section").forEach(s=>s.classList.toggle("hidden",s.id!=="v-"+v));
   $$(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v);
@@ -270,8 +303,126 @@ function applyRole(){
 function stats(){const a=all();$("#sA").textContent=a.filter(vis).length;$("#sP").textContent=a.filter(x=>x.status==="pending").length;$("#sS").textContent=new Set(a.filter(vis).map(x=>x.school)).size}
 function render(v){stats();
   if(v==="home")$("#cats").innerHTML=CATS.map(c=>`<button class="cat" data-cat="${esc(c[0])}"><div class="ico" aria-hidden="true">${c[1]}</div><b>${esc(c[0])}</b><p>${esc(c[2])}</p><em>${all().filter(x=>vis(x)&&x.cat===c[0]).length} học liệu</em></button>`).join("");
-  if(v==="library")lib();if(v==="mine")mine();if(v==="review")rev();
+ if(v==="library")lib();if(v==="mine")mine();if(v==="review")rev();if(v==="accounts")loadSchools();
 }
+// TẢI DANH SÁCH TRƯỜNG TỪ SUPABASE
+async function loadSchools(){
+  const select = $("#account-school");
+  const result = $("#account-result");
+
+  if(!isRev()){
+    select.innerHTML = '<option value="">Không có quyền truy cập</option>';
+    return;
+  }
+
+  select.innerHTML = '<option value="">Đang tải danh sách trường...</option>';
+  result.textContent = "";
+
+  const { data, error } = await supabaseClient
+    .from("schools")
+    .select("id, school_code, school_name")
+    .eq("is_active", true)
+    .order("school_name");
+
+  if(error){
+    select.innerHTML = '<option value="">Không tải được danh sách trường</option>';
+    result.textContent = "Lỗi tải danh sách trường. Vui lòng thử lại.";
+    return;
+  }
+
+  if(!data || data.length === 0){
+    select.innerHTML = '<option value="">Chưa có trường nào hoạt động</option>';
+    return;
+  }
+
+  select.innerHTML =
+    '<option value="">-- Chọn trường --</option>' +
+    data.map(s =>
+      `<option value="${esc(s.id)}">${esc(s.school_name)} (${esc(s.school_code)})</option>`
+    ).join("");
+}
+
+// XỬ LÝ TẠO TÀI KHOẢN TRƯỜNG
+$("#school-account-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const result = $("#account-result");
+  const submitButton = e.submitter || e.target.querySelector('button[type="submit"]');
+  const school_id = $("#account-school").value;
+  const email = $("#account-email").value.trim();
+  const display_name = $("#account-name").value.trim();
+  const passwordInput = $("#account-password");
+  const password = passwordInput.value;
+
+  if(!isRev() || !currentUser){
+    result.textContent = "Bạn không có quyền tạo tài khoản trường.";
+    return;
+  }
+
+  if(!school_id || !email || !display_name || !password){
+    result.textContent = "Vui lòng điền đầy đủ thông tin.";
+    return;
+  }
+
+  if(password.length < 12){
+    result.textContent = "Mật khẩu phải có ít nhất 12 ký tự.";
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Đang tạo tài khoản...";
+  result.textContent = "Đang gửi yêu cầu đến máy chủ...";
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "create-school-account",
+      {
+        body: {
+          school_id,
+          email,
+          password,
+          display_name
+        }
+      }
+    );
+
+    if(error){
+      let message = error.message || "Không tạo được tài khoản.";
+
+      if(error.context && typeof error.context.json === "function"){
+        try {
+          const detail = await error.context.json();
+          if(detail.error) message = detail.error;
+        } catch (_) {}
+      }
+
+      result.textContent = "Tạo tài khoản thất bại: " + message;
+      return;
+    }
+
+    if(!data || !data.success){
+      result.textContent =
+        "Tạo tài khoản thất bại: " +
+        (data?.error || "Máy chủ không trả về kết quả hợp lệ.");
+      return;
+    }
+
+    result.textContent =
+      "Đã tạo tài khoản thành công cho trường: " +
+      data.school_name + ". Email đăng nhập: " + data.email;
+
+    e.target.reset();
+    await loadSchools();
+
+  } catch(error) {
+    result.textContent =
+      "Không kết nối được máy chủ. Vui lòng kiểm tra kết nối và thử lại.";
+  } finally {
+    passwordInput.value = "";
+    submitButton.disabled = false;
+    submitButton.textContent = "Tạo tài khoản trường";
+  }
+});
 function lib(){
   const q=$("#q").value.trim().toLocaleLowerCase("vi"),c=$("#fc").value,t=$("#ft").value,a=$("#fa").value;
   const l=all().filter(x=>vis(x)&&(!c||x.cat===c)&&(!t||x.type===t)&&(!a||x.age===a||x.age==="Tất cả")&&(!q||(x.title+" "+x.desc+" "+x.school+" "+(x.kw||"")).toLocaleLowerCase("vi").includes(q)));
