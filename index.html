@@ -346,83 +346,139 @@ async function loadSchools(){
 $("#school-account-form").addEventListener("submit", async (e) => {
   e.preventDefault();
 
+  const form = e.currentTarget;
   const result = $("#account-result");
-  const submitButton = e.submitter || e.target.querySelector('button[type="submit"]');
+  const submitButton = form.querySelector('button[type="submit"]');
   const school_id = $("#account-school").value;
   const email = $("#account-email").value.trim();
   const display_name = $("#account-name").value.trim();
   const passwordInput = $("#account-password");
   const password = passwordInput.value;
 
-  if(!isRev() || !currentUser){
-    result.textContent = "Bạn không có quyền tạo tài khoản trường.";
-    return;
-  }
+  if (submitButton.disabled) return;
 
-  if(!school_id || !email || !display_name || !password){
+  if (!school_id || !email || !display_name || !password) {
     result.textContent = "Vui lòng điền đầy đủ thông tin.";
     return;
   }
 
-  if(password.length < 12){
+  if (password.length < 12) {
     result.textContent = "Mật khẩu phải có ít nhất 12 ký tự.";
     return;
   }
 
   submitButton.disabled = true;
-  submitButton.textContent = "Đang tạo tài khoản...";
-  result.textContent = "Đang gửi yêu cầu đến máy chủ...";
+  result.textContent = "Đang xác thực quyền quản trị viên cấp tỉnh...";
 
   try {
+    // Đọc phiên đăng nhập mới nhất, không dựa vào biến role/currentUser cũ trên giao diện.
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+      throw new Error("Không đọc được phiên đăng nhập: " + sessionError.message);
+    }
+
+    const session = sessionData && sessionData.session;
+    if (!session || !session.access_token) {
+      throw new Error("Phiên đăng nhập đã hết hạn. Vui lòng đăng xuất rồi đăng nhập lại.");
+    }
+
+    // Xác minh token hiện tại với Supabase Auth.
+    const { data: authData, error: authError } =
+      await supabaseClient.auth.getUser(session.access_token);
+
+    if (authError || !authData || !authData.user) {
+      throw new Error("Không xác minh được tài khoản đăng nhập. Vui lòng đăng nhập lại.");
+    }
+
+    // Đọc quyền trực tiếp từ hồ sơ của đúng người đang đăng nhập.
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("user_profiles")
+        .select("role, is_active, display_name, school_id")
+        .eq("user_id", authData.user.id)
+        .maybeSingle();
+
+    if (profileError) {
+      throw new Error("Không đọc được quyền tài khoản: " + profileError.message);
+    }
+
+    if (!profile || profile.role !== "province_admin" || profile.is_active !== true) {
+      throw new Error("Tài khoản hiện tại không có quyền quản trị cấp tỉnh hoặc đã bị khóa.");
+    }
+
+    // Đồng bộ lại trạng thái giao diện sau khi xác minh thành công.
+    currentUser = {
+      id: authData.user.id,
+      email: authData.user.email,
+      school_id: profile.school_id,
+      display_name: profile.display_name
+    };
+    role = "rev";
+    applyRole();
+
+    result.textContent = "Đã xác minh quyền. Đang kiểm tra trường...";
+    const { data: school, error: schoolError } =
+      await supabaseClient
+        .from("schools")
+        .select("id, school_name, is_active")
+        .eq("id", school_id)
+        .maybeSingle();
+
+    if (schoolError) {
+      throw new Error("Không kiểm tra được trường đã chọn: " + schoolError.message);
+    }
+
+    if (!school || school.is_active !== true) {
+      throw new Error("Trường không tồn tại hoặc đã ngừng hoạt động.");
+    }
+
+    result.textContent = "Đang gửi yêu cầu tạo tài khoản đến máy chủ...";
+
     const { data, error } = await supabaseClient.functions.invoke(
       "create-school-account",
       {
-        body: {
-          school_id,
-          email,
-          password,
-          display_name
+        body: { school_id, email, password, display_name },
+        headers: {
+          Authorization: "Bearer " + session.access_token
         }
       }
     );
 
-    if(error){
-      let message = error.message || "Không tạo được tài khoản.";
-
-      if(error.context && typeof error.context.json === "function"){
+    if (error) {
+      let message = error.message || "Máy chủ không tạo được tài khoản.";
+      if (error.context && typeof error.context.json === "function") {
         try {
           const detail = await error.context.json();
-          if(detail.error) message = detail.error;
+          if (detail && detail.error) message = detail.error;
+          else if (detail && detail.message) message = detail.message;
         } catch (_) {}
       }
-
-      result.textContent = "Tạo tài khoản thất bại: " + message;
-      return;
+      throw new Error(message);
     }
 
-    if(!data || !data.success){
-      result.textContent =
-        "Tạo tài khoản thất bại: " +
-        (data?.error || "Máy chủ không trả về kết quả hợp lệ.");
-      return;
+    if (!data || data.success !== true) {
+      throw new Error((data && data.error) || "Máy chủ không trả về kết quả thành công.");
     }
 
     result.textContent =
-      "Đã tạo tài khoản thành công cho trường: " +
-      data.school_name + ". Email đăng nhập: " + data.email;
+      "TẠO TÀI KHOẢN THÀNH CÔNG! Trường: " +
+      (data.school_name || school.school_name) +
+      " | Email đăng nhập: " + (data.email || email);
 
-    e.target.reset();
+    form.reset();
     await loadSchools();
 
-  } catch(error) {
-    result.textContent =
-      "Không kết nối được máy chủ. Vui lòng kiểm tra kết nối và thử lại.";
+  } catch (error) {
+    result.textContent = "TẠO TÀI KHOẢN THẤT BẠI: " +
+      (error && error.message ? error.message : "Lỗi không xác định.");
   } finally {
     passwordInput.value = "";
     submitButton.disabled = false;
-    submitButton.textContent = "Tạo tài khoản trường";
   }
 });
+
 function lib(){
   const q=$("#q").value.trim().toLocaleLowerCase("vi"),c=$("#fc").value,t=$("#ft").value,a=$("#fa").value;
   const l=all().filter(x=>vis(x)&&(!c||x.cat===c)&&(!t||x.type===t)&&(!a||x.age===a||x.age==="Tất cả")&&(!q||(x.title+" "+x.desc+" "+x.school+" "+(x.kw||"")).toLocaleLowerCase("vi").includes(q)));
